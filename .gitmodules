@@ -1,0 +1,12 @@
+[submodule "external/openmrs-module-fhir2"]
+	path = external/openmrs-module-fhir2
+	url = https://github.com/openmrs/openmrs-module-fhir2.git
+[submodule "external/openmrs-distro-referenceapplication"]
+	path = external/openmrs-distro-referenceapplication
+	url = https://github.com/openmrs/openmrs-distro-referenceapplication.git
+[submodule "external/openmrs-module-rest"]
+	path = external/openmrs-module-rest
+	url = https://github.com/openmrs/openmrs-module-rest.git
+[submodule "external/openmrs-core"]
+	path = external/openmrs-core
+	url = https://github.com/openmrs/openmrs-core.git

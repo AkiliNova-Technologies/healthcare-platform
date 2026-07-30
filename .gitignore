@@ -1,0 +1,194 @@
+# ==========================================================
+# Healthcare Platform - Monorepo .gitignore
+# ==========================================================
+
+# ----------------------------------------------------------
+# Dependencies
+# ----------------------------------------------------------
+node_modules/
+.pnp
+.pnp.js
+
+# ----------------------------------------------------------
+# Package Manager
+# ----------------------------------------------------------
+package-lock.json
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# ----------------------------------------------------------
+# Build Output
+# ----------------------------------------------------------
+dist/
+build/
+out/
+.next/
+.turbo/
+coverage/
+
+# ----------------------------------------------------------
+# TypeScript
+# ----------------------------------------------------------
+*.tsbuildinfo
+
+# ----------------------------------------------------------
+# Logs
+# ----------------------------------------------------------
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# ----------------------------------------------------------
+# Runtime Files
+# ----------------------------------------------------------
+pids
+*.pid
+*.seed
+*.pid.lock
+
+# ----------------------------------------------------------
+# Environment Variables
+# ----------------------------------------------------------
+.env
+.env.*
+!.env.example
+
+# ----------------------------------------------------------
+# IDE
+# ----------------------------------------------------------
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# ----------------------------------------------------------
+# OS Files
+# ----------------------------------------------------------
+.DS_Store
+Thumbs.db
+
+# ----------------------------------------------------------
+# Turborepo Cache
+# ----------------------------------------------------------
+.turbo
+
+# ----------------------------------------------------------
+# Next.js
+# ----------------------------------------------------------
+apps/web/.next/
+apps/web/out/
+
+# ----------------------------------------------------------
+# NestJS
+# ----------------------------------------------------------
+apps/services/gateway/dist/
+apps/services/gateway/coverage/
+
+# ----------------------------------------------------------
+# Docker
+# ----------------------------------------------------------
+docker-data/
+*.tar
+
+# ----------------------------------------------------------
+# Storage (Generated at Runtime)
+# ----------------------------------------------------------
+storage/uploads/*
+storage/logs/*
+storage/backups/*
+
+# Keep folder structure
+!storage/uploads/.gitkeep
+!storage/logs/.gitkeep
+!storage/backups/.gitkeep
+
+# ----------------------------------------------------------
+# MinIO
+# ----------------------------------------------------------
+infra/minio/data/
+
+# ----------------------------------------------------------
+# Database Dumps
+# ----------------------------------------------------------
+*.sql.gz
+*.dump
+*.bak
+
+# ----------------------------------------------------------
+# Certificates & Secrets
+# ----------------------------------------------------------
+*.pem
+*.key
+*.crt
+*.p12
+*.jks
+
+# ----------------------------------------------------------
+# Testing
+# ----------------------------------------------------------
+.nyc_output/
+coverage/
+
+# ----------------------------------------------------------
+# Temporary Files
+# ----------------------------------------------------------
+tmp/
+temp/
+.cache/
+
+# ----------------------------------------------------------
+# Misc
+# ----------------------------------------------------------
+*.local
+
+# ----------------------------------------------------------
+# OpenMRS
+# ----------------------------------------------------------
+external/openmrs-core/.idea/
+external/openmrs-core/target/
+
+external/openmrs-module-fhir2/.idea/
+external/openmrs-module-fhir2/target/
+
+external/openmrs-module-rest/.idea/
+external/openmrs-module-rest/target/
+
+external/openmrs-distro-referenceapplication/.idea/
+external/openmrs-distro-referenceapplication/target/
+# External dependencies (keep structure, ignore content)
+external/openmrs-core/*
+external/openmrs-module-fhir2/*
+external/openmrs-module-rest/*
+external/openmrs-distro-referenceapplication/*
+!external/*/.gitkeep
+!external/README.md
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# Build outputs
+dist/
+.next/
+
+# Database
+*.db
+*.db-journal
+prisma/migrations/*/migration.sql
+
+# Monitoring data
+infra/monitoring/grafana/data/
+infra/monitoring/prometheus/data/
+infra/monitoring/loki/data/
+
+# Storage
+storage/uploads/*
+storage/backups/*
+!storage/uploads/.gitkeep
+!storage/backups/.gitkeep

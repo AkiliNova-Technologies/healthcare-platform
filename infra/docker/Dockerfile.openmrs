@@ -1,0 +1,6 @@
+FROM openmrs/openmrs-reference-application:latest
+
+# Add custom modules
+# COPY modules/*.omod /usr/local/tomcat/.OpenMRS/modules/
+
+EXPOSE 8080

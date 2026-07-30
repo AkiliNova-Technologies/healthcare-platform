@@ -1,0 +1,2 @@
+FROM grafana/grafana:latest
+COPY infra/monitoring/grafana/datasources.yml /etc/grafana/provisioning/datasources/
