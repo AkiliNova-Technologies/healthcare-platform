@@ -1,5 +1,63 @@
 services:
 
+  # ============================================
+  # Frontend - Next.js Application
+  # ============================================
+  frontend:
+    build:
+      context: .
+      dockerfile: infra/docker/Dockerfile.frontend
+    container_name: healthcare-frontend
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=development
+      - NEXT_PUBLIC_API_URL=http://gateway:3001/api
+    depends_on:
+      - gateway
+    volumes:
+      - ./apps/web:/app/apps/web
+      - ./packages:/app/packages
+      - /app/node_modules
+      - /app/apps/web/node_modules
+    networks:
+      - healthcare-network
+
+  # ============================================
+  # Gateway - NestJS API Gateway
+  # ============================================
+  gateway:
+    build:
+      context: .
+      dockerfile: infra/docker/Dockerfile.gateway
+    container_name: healthcare-gateway
+    restart: unless-stopped
+    ports:
+      - "3001:3001"
+    environment:
+      - NODE_ENV=development
+      - DATABASE_URL=postgresql://healthcare:healthcare_password@postgres:5432/healthcare
+      - REDIS_URL=redis://redis:6379
+      - OPENMRS_API_URL=http://openmrs:8080/openmrs
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+      openmrs:
+        condition: service_started
+    volumes:
+      - ./services/gateway:/app/services/gateway
+      - ./packages:/app/packages
+      - /app/node_modules
+      - /app/services/gateway/node_modules
+    networks:
+      - healthcare-network
+
+  # ============================================
+  # Database - PostgreSQL
+  # ============================================
   postgres:
     image: postgres:16
     container_name: healthcare-postgres
@@ -12,22 +70,39 @@ services:
       - "5433:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+      - ./infra/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U healthcare"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - healthcare-network
 
-
+  # ============================================
+  # Cache - Redis
+  # ============================================
   redis:
     image: redis:7-alpine
     container_name: healthcare-redis
     restart: unless-stopped
     ports:
       - "6380:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - healthcare-network
 
-
+  # ============================================
+  # OpenMRS - Medical Record System
+  # ============================================
   openmrs:
     image: openmrs/openmrs-reference-application-distro:latest
     container_name: healthcare-openmrs
     restart: unless-stopped
     depends_on:
-      - openmrs-db
+      openmrs-db:
+        condition: service_healthy
     ports:
       - "8080:8080"
     environment:
@@ -35,8 +110,12 @@ services:
       DB_USERNAME: openmrs
       DB_PASSWORD: openmrs
       DB_HOST: openmrs-db
+    networks:
+      - healthcare-network
 
-
+  # ============================================
+  # OpenMRS Database - MySQL
+  # ============================================
   openmrs-db:
     image: mysql:8
     container_name: healthcare-openmrs-db
@@ -48,8 +127,17 @@ services:
       MYSQL_ROOT_PASSWORD: rootpassword
     volumes:
       - openmrs_mysql:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-prootpassword"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - healthcare-network
 
-
+  # ============================================
+  # Storage - MinIO (S3-compatible)
+  # ============================================
   minio:
     image: minio/minio
     container_name: healthcare-storage
@@ -63,12 +151,38 @@ services:
       MINIO_ROOT_PASSWORD: password123
     volumes:
       - minio_data:/data
+    networks:
+      - healthcare-network
 
+  # ============================================
+  # Nginx - Reverse Proxy (Optional)
+  # ============================================
+  nginx:
+    image: nginx:alpine
+    container_name: healthcare-nginx
+    restart: unless-stopped
+    ports:
+      - "81:81"
+    volumes:
+      - ./infra/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - frontend
+      - gateway
+    networks:
+      - healthcare-network
 
+# ============================================
+# Networks
+# ============================================
+networks:
+  healthcare-network:
+    driver: bridge
+
+# ============================================
+# Volumes
+# ============================================
 volumes:
-
   postgres_data:
-
+  redis_data:
   openmrs_mysql:
-
   minio_data:
